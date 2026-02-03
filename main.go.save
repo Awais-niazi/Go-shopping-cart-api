@@ -1,0 +1,48 @@
+package main
+
+import (
+	"fmt"
+	"shopping-cart/internal/cart"
+	"shopping-cart/internal/checkout"
+	"shopping-cart/internal/models"
+)
+
+func main() {
+	laptop := models.Product{ID: "P001", Name: "Laptop", Price: 99900}      // $999.00
+	mouse := models.Product{ID: "P002", Name: "Wireless Mouse", Price: 2550} // $25.50
+	keyboard := models.Product{ID: "P003", Name: "Mechanical Keyboard", Price: 7500} // $75.00
+
+	myCart := cart.NewCart()
+
+	fmt.Println("Adding items to cart...")
+	cart.AddItem(myCart, laptop, 1)
+	cart.AddItem(myCart, mouse, 2)
+	cart.AddItem(myCart, keyboard, 1)
+
+	fmt.Println("\nCart Contents:")
+	for _, item := range cart.GetItems(myCart) {
+		fmt.Printf("- %s x %d: $%.2f\n", item.Product.Name, item.Quantity, float64(item.Product.Price*int64(item.Quantity))/100.0)
+	}
+
+	total := cart.GetTotal(myCart)
+	fmt.Printf("Total: $%.2f\n", float64(total)/100.0)
+
+	fmt.Println("\nUpdating Wireless Mouse quantity to 3...")
+	cart.UpdateQuantity(myCart, "P002", 3)
+
+	newTotal := cart.GetTotal(myCart)
+	fmt.Printf("New Total: $%.2f\n", float64(newTotal)/100.0)
+
+	fmt.Println("\nProceeding to checkout...")
+	order, err := checkout.Checkout(myCart)
+	if err != nil {
+		fmt.Printf("Checkout failed: %v\n", err)
+		return
+	}
+
+	fmt.Printf("Order placed successfully! Order ID: %s\n", order.ID)
+	fmt.Printf("Final Amount Paid: $%.2f\n", float64(order.Total)/100.0)
+	fmt.Printf("Items in order: %d\n", len(order.Items))
+
+	fmt.Printf("\nItems remaining in cart: %d\n", len(myCart.Items))
+}

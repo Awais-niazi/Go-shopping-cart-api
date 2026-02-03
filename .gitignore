@@ -1,0 +1,10 @@
+# Binaries
+*.exe
+*.exe~
+*.dll
+*.so
+*.dylib
+checkout-system # The name of your binary if you run 'go build'
+
+# OS files
+.DS_Store
